@@ -1,0 +1,41 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6b6b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ee5a52;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="32" cy="32" r="30" fill="url(#bgGradient)"/>
+  
+  <!-- Heart symbol -->
+  <path d="M32,45 C32,45 26,39 26,32 C26,29 29,27 32,29 C35,27 38,29 38,32 C38,39 32,45 32,45 Z" 
+        fill="url(#heartGradient)"/>
+  
+  <!-- Brain/AI pattern -->
+  <g fill="#4ecdc4" opacity="0.8">
+    <path d="M32,19 C26,17 20,21 20,26 C20,28 21,30 23,31 C21,33 20,35 20,37 C20,42 26,44 32,42 C38,44 44,42 44,37 C44,35 43,33 41,31 C43,30 44,28 44,26 C44,21 38,17 32,19 Z"/>
+    
+    <!-- Neural nodes -->
+    <circle cx="27" cy="24" r="1" fill="#fff"/>
+    <circle cx="32" cy="22" r="1" fill="#fff"/>
+    <circle cx="37" cy="24" r="1" fill="#fff"/>
+    <circle cx="29" cy="29" r="1" fill="#fff"/>
+    <circle cx="35" cy="29" r="1" fill="#fff"/>
+    <circle cx="27" cy="34" r="1" fill="#fff"/>
+    <circle cx="32" cy="32" r="1" fill="#fff"/>
+    <circle cx="37" cy="34" r="1" fill="#fff"/>
+  </g>
+  
+  <!-- Chat bubble -->
+  <g transform="translate(42, 13)">
+    <path d="M0,0 L6,0 L8,2 L6,5 L0,5 Z" fill="#fff" opacity="0.9"/>
+    <circle cx="2" cy="2" r="0.5" fill="#667eea"/>
+    <circle cx="4" cy="2" r="0.5" fill="#667eea"/>
+  </g>
+</svg>

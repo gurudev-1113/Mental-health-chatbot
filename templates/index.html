@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Support Chatbot</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-container">
+                    <img src="{{ url_for('static', filename='logo.svg') }}" alt="Mental Health Support Logo" class="logo">
+                    <div class="header-text">
+                        <h1>Mental Health Support Chatbot</h1>
+                        <p>Your safe space to share feelings and get support</p>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <button id="settings-btn" class="btn-settings" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button id="mood-tracker-btn" class="btn-mood" title="Mood Tracker">
+                        <i class="fas fa-chart-line"></i>
+                    </button>
+                    <button id="resources-btn" class="btn-resources" title="Resources">
+                        <i class="fas fa-book"></i>
+                    </button>
+                    <button id="ai-insights-btn" class="btn-ai" title="AI Insights">
+                        <i class="fas fa-brain"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Settings Panel -->
+        <div id="settings-panel" class="settings-panel">
+            <div class="settings-content">
+                <div class="settings-header">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                    <button class="close-btn" id="close-settings">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="settings-body">
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="dark-mode"> 
+                            <span class="setting-label">Dark Mode</span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="sound-effects" checked> 
+                            <span class="setting-label">Sound Effects</span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <span class="setting-label">Response Speed</span>
+                            <input type="range" id="response-speed" min="1" max="5" value="3">
+                            <span id="speed-value">3</span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <span class="setting-label">AI Response Style</span>
+                            <select id="ai-style">
+                                <option value="friendly">Friendly</option>
+                                <option value="professional">Professional</option>
+                                <option value="casual">Casual</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mood Tracker Panel -->
+        <div id="mood-tracker-panel" class="mood-tracker-panel">
+            <div class="mood-tracker-content">
+                <div class="mood-tracker-header">
+                    <h3><i class="fas fa-chart-line"></i> Mood Tracker</h3>
+                    <button class="close-btn" id="close-mood-tracker">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="mood-tracker-body">
+                    <div class="mood-chart">
+                        <canvas id="moodChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="mood-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Today's Mood:</span>
+                            <span id="today-mood" class="stat-value">Neutral</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Weekly Average:</span>
+                            <span id="weekly-average" class="stat-value">Neutral</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Emergency Alerts:</span>
+                            <span id="emergency-count" class="stat-value">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resources Panel -->
+        <div id="resources-panel" class="resources-panel">
+            <div class="resources-content">
+                <div class="resources-header">
+                    <h3><i class="fas fa-book"></i> Mental Health Resources</h3>
+                    <button class="close-btn" id="close-resources">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="resources-body">
+                    <div class="resource-category">
+                        <h4><i class="fas fa-phone"></i> Crisis Hotlines</h4>
+                        <div class="resource-links">
+                            <a href="tel:+9118005990019" class="resource-link">
+                                <i class="fas fa-phone"></i> Vandrevala Foundation: 1800-599-0019
+                            </a>
+                            <a href="tel:+911091" class="resource-link">
+                                <i class="fas fa-phone"></i> Women Helpline: 1091
+                            </a>
+                            <a href="tel:+91112" class="resource-link">
+                                <i class="fas fa-phone"></i> All-in-One Emergency: 112
+                            </a>
+                        </div>
+                    </div>
+                    <div class="resource-category">
+                        <h4><i class="fas fa-globe"></i> Online Resources</h4>
+                        <div class="resource-links">
+                            <a href="https://www.nimh.nih.gov" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i> National Institute of Mental Health
+                            </a>
+                            <a href="https://www.psychologytoday.com" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i> Find a Therapist
+                            </a>
+                            <a href="https://www.crisistextline.org" target="_blank" class="resource-link">
+                                <i class="fas fa-external-link-alt"></i> Crisis Text Line
+                            </a>
+                        </div>
+                    </div>
+                    <div class="resource-category">
+                        <h4><i class="fas fa-heart"></i> Self-Help Tools</h4>
+                        <div class="resource-links">
+                            <button class="resource-btn" onclick="startBreathingExercise()">
+                                <i class="fas fa-lungs"></i> Breathing Exercise
+                            </button>
+                            <button class="resource-btn" onclick="startMeditation()">
+                                <i class="fas fa-om"></i> Guided Meditation
+                            </button>
+                            <button class="resource-btn" onclick="showCopingStrategies()">
+                                <i class="fas fa-lightbulb"></i> Coping Strategies
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Response Buttons -->
+        <div class="quick-responses">
+            <button class="quick-btn" onclick="sendQuickResponse('I need help')">
+                <i class="fas fa-hand-holding-heart"></i> I need help
+            </button>
+            <button class="quick-btn" onclick="sendQuickResponse('I am feeling anxious')">
+                <i class="fas fa-heartbeat"></i> I am anxious
+            </button>
+            <button class="quick-btn" onclick="sendQuickResponse('I want to talk')">
+                <i class="fas fa-comments"></i> I want to talk
+            </button>
+            <button class="quick-btn" onclick="sendQuickResponse('I am feeling sad')">
+                <i class="fas fa-sad-tear"></i> I am sad
+            </button>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="chat-container">
+            <!-- Welcome Screen -->
+            <div id="welcome-screen" class="welcome-screen">
+                <div class="welcome-content">
+                    <div class="welcome-logo">
+                        <img src="{{ url_for('static', filename='logo.svg') }}" alt="Mental Health Support Logo" class="welcome-logo-img">
+                    </div>
+                    <h2>Welcome to Your Mental Health Companion</h2>
+                    <p>I'm here to listen, support, and help you through your feelings. Whether you're happy, sad, or somewhere in between, I'm here for you.</p>
+                    
+                    <div class="username-input">
+                        <input type="text" id="username-input" placeholder="Enter your name (optional)" maxlength="20">
+                        <button id="start-chat-btn" class="btn-primary">
+                            <i class="fas fa-comments"></i> Start Chatting
+                        </button>
+                    </div>
+                    
+                    <div class="welcome-features">
+                        <div class="feature-item">
+                            <i class="fas fa-robot"></i>
+                            <span>AI-Powered Support</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Emergency Detection</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Mood Tracking</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-heart"></i>
+                            <span>24/7 Support</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div id="chat-interface" class="chat-interface" style="display: none;">
+                <!-- Chat Header -->
+                <div class="chat-header">
+                    <div class="chat-info">
+                        <h3><i class="fas fa-robot"></i> Mental Health Support</h3>
+                        <div class="status-indicators">
+                            <span id="ai-status" class="status-indicator">
+                                <i class="fas fa-brain"></i> AI Active
+                            </span>
+                            <span id="emergency-status" class="status-indicator emergency">
+                                <i class="fas fa-shield-alt"></i> Emergency Ready
+                            </span>
+                        </div>
+                    </div>
+                    <div class="chat-controls">
+                        <button id="ai-insights-btn" class="btn-ai" title="AI Insights">
+                            <i class="fas fa-brain"></i>
+                        </button>
+                        <button id="sentiment-summary-btn" class="btn-secondary" title="View Sentiment Summary">
+                            <i class="fas fa-chart-line"></i>
+                        </button>
+                        <button id="emergency-btn" class="btn-emergency" title="Emergency Resources">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Container -->
+                <div class="messages-container" id="messages-container">
+                    <div class="message bot-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-text">
+                                Hello! I'm your mental health support chatbot. I'm here to listen and help you through whatever you're feeling. Share your thoughts, feelings, or anything that's on your mind. I'll do my best to understand and support you. 💙
+                            </div>
+                            <div class="message-time">Just now</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-container">
+                        <textarea id="message-input" placeholder="Share your feelings here..." rows="1"></textarea>
+                        <input type="file" id="image-upload" accept="image/*" style="display: none;">
+                        <button id="image-btn" class="image-btn" title="Upload Image">
+                            <i class="fas fa-image"></i>
+                        </button>
+                        <button id="send-btn" class="send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="input-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Press Enter to send, Shift+Enter for new line | Click image icon to upload
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sentiment Summary Modal -->
+        <div id="sentiment-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-chart-line"></i> Your Sentiment Summary</h3>
+                    <button class="close-btn" id="close-sentiment-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="sentiment-content">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Analyzing your conversation...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights Modal -->
+        <div id="ai-insights-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-brain"></i> AI Insights</h3>
+                    <button class="close-btn" id="close-ai-insights-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="ai-insights-content">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Analyzing your conversation with AI...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Resources Modal -->
+        <div id="emergency-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Emergency Resources</h3>
+                    <button class="close-btn" id="close-emergency-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="emergency-content">
+                        <div class="emergency-warning">
+                            <i class="fas fa-heart"></i>
+                            <h4>You Matter</h4>
+                            <p>If you're having thoughts of self-harm or suicide, please reach out for help immediately.</p>
+                        </div>
+                        
+                        <div class="emergency-resources">
+                            <h4>🚨 Emergency Resources:</h4>
+                            <div class="resource-item">
+                                <strong>National Suicide Prevention Lifeline:</strong>
+                                <span class="resource-number">988</span>
+                            </div>
+                            <div class="resource-item">
+                                <strong>Crisis Text Line:</strong>
+                                <span class="resource-number">Text HOME to 741741</span>
+                            </div>
+                            <div class="resource-item">
+                                <strong>Emergency Services:</strong>
+                                <span class="resource-number">911</span>
+                            </div>
+                        </div>
+                        
+                        <div class="emergency-message">
+                            <p>💙 You're not alone in this. Help is available, and you deserve support.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Alert Modal -->
+    <div id="emergency-alert-modal" class="modal emergency-modal">
+        <div class="modal-content emergency-content">
+            <div class="modal-header emergency-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Emergency Alert</h3>
+                <button class="close-btn" id="close-emergency-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body emergency-body">
+                <div class="emergency-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div id="emergency-message" class="emergency-text">
+                    <!-- Emergency message will be inserted here -->
+                </div>
+                <div class="emergency-actions">
+                    <button class="emergency-btn primary" onclick="window.open('tel:988')">
+                        <i class="fas fa-phone"></i> Call 988
+                    </button>
+                    <button class="emergency-btn secondary" onclick="window.open('https://suicidepreventionlifeline.org')">
+                        <i class="fas fa-globe"></i> Get Help Online
+                    </button>
+                </div>
+                <div class="emergency-note">
+                    <p><i class="fas fa-info-circle"></i> Your emergency contacts have been notified automatically.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
